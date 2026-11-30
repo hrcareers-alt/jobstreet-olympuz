@@ -1,0 +1,23 @@
+# Dependencies / local env
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Agent SDK local state
+.agent-serve/
+memory/
+
+# Olympuz resume drop zones (keep folder structure via .gitkeep)
+olympuz-resume/inbox/pending/*
+!olympuz-resume/inbox/pending/.gitkeep
+olympuz-resume/inbox/processed/*
+!olympuz-resume/inbox/processed/.gitkeep
+olympuz-resume/inbox/failed/*
+!olympuz-resume/inbox/failed/.gitkeep
+olympuz-resume/outbox/*
+!olympuz-resume/outbox/.gitkeep
+
+# OS / editor
+.DS_Store
+*.log

@@ -16,7 +16,7 @@ description: Use when extracting Olympuz JobStreet resume fields, classifying BP
 
 | Field | Rules |
 | --- | --- |
-| Last / First Name | Prefer legal name from header or contact block. Split carefully; middle names stay with first name unless clearly a last name. |
+| Last / First Name | Prefer legal name from header or contact block. Last name = surname only. First name = given name only; exclude middle names and suffixes. |
 | Contact Number | Keep country/mobile format as written. Digits + leading `+` only when present. |
 | Address | City/province/country as written. Do not invent postal codes. |
 | Email | Lowercase preferred; must look like an email or `N/A`. |
