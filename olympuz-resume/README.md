@@ -54,7 +54,7 @@ npx @grok/agent-sdk@0.7.4 run --dir . --message "Process pending resumes per Oly
 | Path | Role |
 | --- | --- |
 | `bot/instructions.md` | Always-on Olympuz rules |
-| `bot/skills/olympuz-resume-extraction.md` | Field / experience procedure |
+| `bot/skills/olympuz-extraction.md` | Field / experience procedure |
 | `bot/tools/*` | list / read / calculate / upload / mark status |
 | `bot/lib/*` | Sheets, inbox, experience math |
 | `bot/schedules/upload-every-30m.md` | 30-minute upload cron |

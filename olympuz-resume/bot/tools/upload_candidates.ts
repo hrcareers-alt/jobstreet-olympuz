@@ -100,15 +100,23 @@ export default defineTool({
         sheetDuplicates = accepted.filter((c) => isDuplicate(c, existing!));
         toUpload = accepted.filter((c) => !isDuplicate(c, existing!));
       } catch (error) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const outboxPath = await writeOutboxTsv(
+          `review-sheet-access-${stamp}.tsv`,
+          toTsv(accepted),
+        );
         return {
           ok: false,
+          uploaded: false,
+          mode: "outbox_fallback",
           recordsUploaded: 0,
           recordsReadyForReview: accepted.length,
+          outboxPath,
           message:
             error instanceof Error
               ? error.message
               : "Failed to read Google Sheet for duplicate check.",
-          hint: "Share the tracker sheet with the service account email as Editor, then retry.",
+          hint: "Share the tracker sheet with the service account email as Editor, then retry. Outbox TSV saved for review.",
           preview: accepted.map(formatNineFields),
         };
       }
@@ -122,6 +130,7 @@ export default defineTool({
       );
       return {
         ok: true,
+        uploaded: false,
         mode: "outbox_review",
         recordsUploaded: 0,
         recordsReadyForReview: accepted.length,
@@ -155,6 +164,7 @@ export default defineTool({
       }
       return {
         ok: true,
+        uploaded: appendResult.uploaded > 0,
         mode: "google_sheets",
         recordsUploaded: appendResult.uploaded,
         recordsReadyForReview: 0,
@@ -185,6 +195,7 @@ export default defineTool({
       );
       return {
         ok: false,
+        uploaded: false,
         mode: "outbox_fallback",
         recordsUploaded: 0,
         recordsReadyForReview: toUpload.length,

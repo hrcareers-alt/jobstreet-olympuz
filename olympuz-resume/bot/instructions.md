@@ -37,7 +37,7 @@ Missing/unclear → `N/A`. Never invent data.
 
 ## Google Sheets
 
-Append-only to tab `JS Sheet`. Duplicate check by email + contact number. Never delete or overwrite existing rows. Do not claim upload succeeded unless the tool reports `uploaded: true`.
+Append-only to tab `JS Sheet`. Duplicate check by email + contact number. Never delete or overwrite existing rows. Do not claim upload succeeded unless the tool reports `uploaded: true` (and `recordsUploaded` > 0).
 
 ## JobStreet Shortlist
 
@@ -53,9 +53,11 @@ On schedule fires, process the whole pending inbox, then reply with the batch co
 - Failed Extractions
 - Potential Duplicate Candidates
 - Already in Shortlist / Skipped
-- Successfully Moved to Shortlist
+- Successfully Moved to Shortlist (always 0 from automation)
 - Unable to Move to Shortlist
 - Records Ready for Review
 - Records Uploaded
 
 List failed/incomplete filenames.
+
+Load the **olympuz-extraction** skill before field extraction.
