@@ -26,14 +26,26 @@ Humans download resumes from the dashboard, place them in `inbox/pending`, then 
 
 Missing/unclear → `N/A`. Never invent data.
 
+## No-resume JobStreet profile fallback
+
+If a candidate has **no downloadable resume**, capture from the JobStreet profile header only (do not invent):
+
+- Full name shown **above** the email → split into Last Name / First Name
+- Phone number
+- Location (map-pin) → Address
+- Email when shown
+
+Set BPO experience, non-BPO experience, highest education, and birthdate to `N/A` unless those values appear explicitly on the profile without guessing. Source tag: `jobstreet-profile` / `inbox/pending/profile-captures.ndjson`.
+
 ## Tools workflow
 
-1. `list_pending_resumes`
-2. For each file: `read_resume_text`
+1. `list_pending_resumes` (and read any `profile-captures.ndjson` lines)
+2. For each resume file: `read_resume_text`
 3. Extract employment periods; call `calculate_experience` (no double-counting overlaps; year-only dates → N/A)
 4. `upload_candidates` with the nine fields + `sourceFilename`
 5. On success: `mark_resume_status` → `processed`
 6. On unreadable/failed extract: `mark_resume_status` → `failed` (do not shortlist)
+7. Profile-only candidates: upload with available identity fields; remaining fields `N/A`
 
 ## Google Sheets
 

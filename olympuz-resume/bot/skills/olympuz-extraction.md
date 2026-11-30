@@ -37,6 +37,17 @@ Do not automate JobStreet clicking or shortlist moves. Credentials are for autho
 
 Missing/unclear → literal `N/A`. Never invent data.
 
+## No-resume profile fallback
+
+When JobStreet has no downloadable resume, capture from the profile header only:
+
+- Full name above email → Last Name / First Name
+- Phone → Contact Number
+- Map-pin location → Address
+- Email when visible
+
+Leave experience, education, and birthdate as `N/A` unless explicitly stated (never infer tenure from profile blurbs). Persist captures in `inbox/pending/profile-captures.ndjson`.
+
 ## BPO classification
 
 **BPO** when company/role signals contact-center or outsourcing (Concentrix, Alorica, Teleperformance, TaskUs, Sutherland, TELUS International, call center, customer care, shared services ops).
