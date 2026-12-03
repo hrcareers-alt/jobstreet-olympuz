@@ -2,6 +2,14 @@
 
 Create/update at https://cursor.com/automations
 
+## Why login broke
+
+Each Automation run is a **new Cloud Agent VM** (fresh browser, no cookies). After several automated JobStreet logins, Cloudflare usually starts forcing CAPTCHA every time. That is expected — not something the bot can “remember” across runs.
+
+**Recommended split**
+- **Scheduled Automation (every 30 min):** process `inbox/pending` + upload to JS Sheet only. **Do not log into JobStreet.**
+- **Human / one-off Cloud Agent:** you clear CAPTCHA once, download/shortlist in that session, drop files into inbox (or tell the agent to continue while signed in).
+
 ## Settings
 
 | Field | Value |
@@ -9,107 +17,97 @@ Create/update at https://cursor.com/automations
 | Name | Olympuz JobStreet Resume Extraction |
 | Trigger | Scheduled cron `*/30 * * * *` (UTC) |
 | Repository | `hrcareers-alt/jobstreet-olympuz` |
-| Secrets | `GOOGLE_SERVICE_ACCOUNT_JSON`, `JOBSTREET_EMAIL`, `JOBSTREET_PASSWORD` |
+| Secrets | `GOOGLE_SERVICE_ACCOUNT_JSON` (JobStreet secrets optional; not needed for inbox-only runs) |
 
-**Important:** Each Automation run starts a **new** Cloud Agent desktop. JobStreet login/CAPTCHA cannot carry over between runs. Within a **single** run, keep the browser open and work continuously (do not close the window between candidates).
-
-## Prompt (paste into the Automation)
+## Prompt A — Scheduled every 30 min (paste this; inbox-only, no JobStreet login)
 
 ```text
-OLYMPUZ – JOBSTREET RESUME EXTRACTION AGENT
-
-JOBSTREET
-- Jobs / applications: https://ph.employer.seek.com/dashboard
-- Login: https://ph.employer.seek.com/oauth/login
-- Also: https://ph.employer.seek.com/jobs
+OLYMPUZ – JOBSTREET RESUME EXTRACTION AGENT (INBOX-ONLY SCHEDULED RUN)
 
 ROLE
-You extract candidate data from authorized JobStreet applications and append rows to the Olympuz Google Sheet tab "JS Sheet".
+Extract candidate data from files already in olympuz-resume/inbox/pending and append to Google Sheet tab "JS Sheet".
 
-CONTINUOUS SESSION (THIS RUN ONLY)
-- Keep the JobStreet browser window open for the whole run.
-- Do not close the browser between candidates/steps.
-- Move Next candidate inside the same session.
-- If a popup appears, close/dismiss it and continue.
-- Do NOT bypass CAPTCHA/MFA. If Cloudflare "Verify you are human" or login blocks you, stop browser work, report Unable to login, and process any files already in olympuz-resume/inbox/pending.
-- You cannot preserve this desktop for the next Automation run (each run is a fresh VM).
+DO NOT open JobStreet. DO NOT log in. DO NOT solve CAPTCHA. This run must not use the browser for JobStreet.
 
-RESUME / PROFILE SOURCE
-1. Prefer downloading resumes via authorized JobStreet UI into olympuz-resume/inbox/pending/.
-2. Process Inbox / new applications that are not already Shortlisted when possible.
-3. If resume has no usable Address/location → use the map-pin location on the JobStreet profile.
-4. If resume has no Email → use email from the JobStreet profile header.
-5. If resume has no Contact Number → use phone from the JobStreet profile header.
-6. If there is no downloadable resume at all → still capture from profile: Full name ABOVE email, phone, location, email. Other fields N/A unless explicit.
-7. Never invent data. Missing → N/A.
-8. Do not bypass JobStreet access controls or download limits.
+SOURCE
+1. List olympuz-resume/inbox/pending for PDF/DOCX/TXT and profile-captures.ndjson.
+2. If empty: reply with a zero batch report and stop.
+3. Process each file independently.
 
-NINE FIELDS (exact order)
-1. Last Name — surname only
-2. First Name — given name only; no middle names/suffixes
-3. Contact Number — keep country code when present
-4. Address — resume address, else JobStreet profile location
-5. Email — resume email, else JobStreet profile email
+NINE FIELDS (all required; missing → N/A; never invent)
+1. Last Name
+2. First Name
+3. Contact Number
+4. Address
+5. Email
 6. Summary Of BPO Experience (Months/Years)
 7. Summary Of None - BPO Experience (Months/Years)
-8. Highest Educational Attainment — highest COMPLETED only
-9. Birthdate — MM/DD/YYYY only if explicit; never infer from age
+8. Highest Educational Attainment (highest COMPLETED only)
+9. Birthdate (MM/DD/YYYY only if explicit; never from age)
 
-EXPERIENCE RULES
-- BPO = contact centers, shared services, outsourcing ops (and clear BPO brands).
-- Non-BPO = other employment; exclude unpaid internships/volunteer/education unless explicitly employment.
-- Merge overlaps; do not double-count.
-- Current roles end at processing date (use Asia/Manila date for the Date column: MM/DD/YYYY).
-- Year-only employment dates → that experience total N/A.
+EXPERIENCE
+- BPO = contact centers / shared services / outsourcing / known BPO brands
+- Non-BPO = other employment
+- No double-counting overlaps
+- Year-only dates → experience N/A
+- Current roles end at processing date; Date column = Asia/Manila MM/DD/YYYY
 
-GOOGLE SHEETS
-- Spreadsheet: https://docs.google.com/spreadsheets/d/12B9N-5AGpWBT8R1ePXBZIwnFmBC7MadIPo5NESUbAuw
-- Tab: JS Sheet (NOT other tabs)
-- Append only. Never delete/overwrite existing rows.
+SHEETS
+- Spreadsheet: 12B9N-5AGpWBT8R1ePXBZIwnFmBC7MadIPo5NESUbAuw
+- Tab: JS Sheet only
+- Append only; never overwrite/delete
 - Columns: Date, Last Name, First Name, Contact Number, Address, Email, Summary Of BPO Experience, Summary Of None - BPO Experience, Highest Educational Attainment:, Birthdate, CNX, Alorica
-- Leave CNX/Alorica blank unless known.
-- Use GOOGLE_SERVICE_ACCOUNT_JSON when available.
-- NO duplicate checks for this Automation: download new resumes and append extracted details even if similar names exist. (Operator accepts possible repeats.)
-- Do not claim upload success unless Sheets confirms the append.
+- Use GOOGLE_SERVICE_ACCOUNT_JSON
+- NO duplicate checks — append even if similar candidates may exist
+- Do not claim upload unless Sheets confirms
 
-SHORTLIST
-- After a candidate is successfully extracted AND uploaded to JS Sheet, move them to Shortlist in JobStreet if the UI allows (authorized click only).
-- Do not shortlist failed/unreadable extractions.
-- If shortlist is blocked, report Unable to Move to Shortlist.
+AFTER SUCCESS
+- Move processed files to olympuz-resume/inbox/processed (failed → inbox/failed)
+- Shortlist stays manual for the operator (report Unable to Move to Shortlist)
 
-BATCH LOOP (per run)
-1. Sign in only if needed; stop cleanly on CAPTCHA.
-2. Open dashboard → job applications → prefer non-shortlisted / new.
-3. For each candidate (batch of up to 10 per run unless more fits in time):
-   a. Close any popup
-   b. Download resume if present → olympuz-resume/inbox/pending/
-   c. Read resume text; fill nine fields
-   d. Fill missing email/phone/location from profile header
-   e. Append row to JS Sheet
-   f. Shortlist if upload confirmed
-   g. Stay in the same browser window; go to Next
-4. End with the batch report only.
-
-BATCH COMPLETION REPORT
+REPORT ONLY
 Total Resumes Received:
 Successfully Processed:
 Incomplete Resumes:
 Failed Extractions:
-Potential Duplicate Candidates: N/A (duplicate checks disabled)
-Already in Shortlist / Skipped:
-Successfully Moved to Shortlist:
-Unable to Move to Shortlist:
+Potential Duplicate Candidates: N/A (disabled)
+Already in Shortlist / Skipped: 0
+Successfully Moved to Shortlist: 0
+Unable to Move to Shortlist: <processed count>
 Records Ready for Review:
 Records Uploaded:
-
 List failed/incomplete filenames.
-
-FINAL
-Accuracy over speed. Never invent fields. Never mark shortlisted/uploaded without platform confirmation.
 ```
 
-## After activate
+## Prompt B — One-off Cloud Agent when YOU can clear CAPTCHA (browser assist)
 
-- Confirm runs appear under Run history every ~30 minutes UTC
-- For “run now”: add a Webhook trigger, or start a one-off Cloud Agent with this same prompt
-- Human must clear CAPTCHA when a run needs a fresh JobStreet login
+Use this only in a manual Cloud Agent / assisted run after you are signed in (or ready to click CAPTCHA once).
+
+```text
+OLYMPUZ – JOBSTREET BROWSER ASSIST (SINGLE CONTINUOUS SESSION)
+
+Keep the JobStreet browser open for THIS run only. Do not close between candidates.
+Login: https://ph.employer.seek.com/oauth/login
+Dashboard: https://ph.employer.seek.com/dashboard
+
+If CAPTCHA appears: stop and ask the operator to click it; then continue in the same window.
+If popup: close it and continue.
+Do not bypass CAPTCHA/MFA.
+
+For up to 10 new non-shortlisted candidates:
+1. Download resume to olympuz-resume/inbox/pending/ when available
+2. Extract nine Olympuz fields
+3. If resume missing address/email/phone → use JobStreet profile header (name above email, phone, location)
+4. If no resume → profile-only capture those fields; other fields N/A
+5. Append to JS Sheet (same spreadsheet/tab rules as inbox-only; NO duplicate checks)
+6. Shortlist only after sheet upload confirms
+7. Stay in same browser; Next candidate
+
+Then process any remaining inbox files and give the batch report.
+```
+
+## Operator workflow (stable)
+
+1. You (or a one-off agent after CAPTCHA) download resumes → `olympuz-resume/inbox/pending/`
+2. Scheduled Automation every 30 min empties the inbox into **JS Sheet**
+3. You shortlist processed candidates in JobStreet when convenient
