@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shop & Explore · Olympuz</title>
+  <meta name="description" content="Shop & Explore with Olympuz — fresh favorites, local finds, and easy GCash ordering." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Olympuz Shop & Explore home">
+      <img src="./olympuz-mark.png" alt="" width="44" height="44" />
+      <span>
+        <strong>Olympuz</strong>
+        <em>Shop &amp; Explore</em>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#explore">Explore</a>
+      <a href="#how">How it works</a>
+      <a class="nav-cta" href="https://customers.olympuz-org.com/">Order now</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-label="Shop and Explore hero">
+      <div class="hero-media" role="img" aria-label="Warm marketplace atmosphere"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Olympuz</p>
+        <h1>Shop &amp; Explore</h1>
+        <p class="lede">Discover everyday favorites from Olympuz — browse the menu, pay with GCash, and pick up or get delivery.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://customers.olympuz-org.com/">Start ordering</a>
+          <a class="btn ghost" href="#explore">See what’s on offer</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="explore" class="section explore">
+      <div class="section-head">
+        <h2>Explore the shelves</h2>
+        <p>A quick look at what guests come for — open the order desk for live stock and prices.</p>
+      </div>
+      <div class="rail">
+        <article class="offer">
+          <span class="tag">Kitchen</span>
+          <h3>Fresh favorites</h3>
+          <p>Hot plates and daily specials prepared after your payment is verified.</p>
+        </article>
+        <article class="offer">
+          <span class="tag">Pantry</span>
+          <h3>Grab &amp; go</h3>
+          <p>Snacks, drinks, and easy add-ons for pick-up on your way through.</p>
+        </article>
+        <article class="offer">
+          <span class="tag">Community</span>
+          <h3>Local finds</h3>
+          <p>Seasonal treats and Olympuz giveaways when the team opens a new drop.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" class="section how">
+      <div class="section-head">
+        <h2>Order in three steps</h2>
+        <p>Same flow as Olympuz Resto &amp; Chill — details, menu, then GCash proof.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <strong>01</strong>
+          <h3>Share your details</h3>
+          <p>Tell us pick-up or delivery so we can reach you.</p>
+        </li>
+        <li>
+          <strong>02</strong>
+          <h3>Build your order</h3>
+          <p>Choose items from the live menu while stock lasts.</p>
+        </li>
+        <li>
+          <strong>03</strong>
+          <h3>Pay with GCash</h3>
+          <p>Send the exact total, upload your receipt, and we prepare it.</p>
+        </li>
+      </ol>
+      <div class="cta-row center">
+        <a class="btn primary" href="https://customers.olympuz-org.com/">Go to order desk</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="./olympuz-logo.png" alt="Olympuz" width="48" height="48" />
+      <div>
+        <strong>Olympuz Shop &amp; Explore</strong>
+        <p>shopnexplore.olympuz-org.com</p>
+      </div>
+    </div>
+    <p class="fineprint">© <span id="year"></span> Olympuz. Ordering continues on the customer desk.</p>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>
