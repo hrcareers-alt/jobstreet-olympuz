@@ -1,0 +1,22 @@
+{
+  "name": "olympuz-resume",
+  "private": true,
+  "type": "module",
+  "description": "Olympuz JobStreet resume extraction agent with 30-minute JS Sheet uploads",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "agent-sdk dev"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "^0.7.4",
+    "googleapis": "^190.0.0",
+    "mammoth": "^1.13.0",
+    "pdf-parse": "^2.4.5",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/pdf-parse": "^1.1.5",
+    "typescript": "6.0.3"
+  }
+}
