@@ -17,7 +17,7 @@ Humans download resumes from the dashboard, place them in `inbox/pending`, then 
 1. Last Name
 2. First Name
 3. Contact Number
-4. Address
+4. Address (JobStreet profile Location only — never from resume)
 5. Email
 6. Summary Of BPO Experience (Months/Years)
 7. Summary Of None - BPO Experience (Months/Years)
@@ -26,13 +26,17 @@ Humans download resumes from the dashboard, place them in `inbox/pending`, then 
 
 Missing/unclear → `N/A`. Never invent data.
 
+## Address / Location
+
+Always set Address from the JobStreet profile Location (map-pin / home location). Do not parse address from the resume. Missing profile Location → `N/A`.
+
 ## No-resume JobStreet profile fallback
 
 If a candidate has **no downloadable resume**, capture from the JobStreet profile header only (do not invent):
 
 - Full name shown **above** the email → split into Last Name / First Name
 - Phone number
-- Location (map-pin) → Address
+- Location (map-pin) → Address (same rule as above)
 - Email when shown
 
 Set BPO experience, non-BPO experience, highest education, and birthdate to `N/A` unless those values appear explicitly on the profile without guessing. Source tag: `jobstreet-profile` / `inbox/pending/profile-captures.ndjson`.

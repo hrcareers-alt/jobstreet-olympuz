@@ -1109,7 +1109,8 @@ def build_row(app, text, method):
             email = m.group(0)
         if not email:
             email = em
-        addr = find_address(body) or (app.get("location") or "")
+        # Address always from JobStreet profile Location (not resume text)
+        addr = app.get("location") or ""
         bpo, non, _n = experience(body, app)
         edu = highest_education(body, app)
         bday = find_birthdate(body) or "N/A"

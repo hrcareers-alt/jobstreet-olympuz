@@ -28,7 +28,7 @@ Do not automate JobStreet clicking or shortlist moves. Credentials are for autho
 | Last Name | Surname only |
 | First Name | Given name only; no middle names/suffixes |
 | Contact Number | Primary mobile; keep country code when present |
-| Address | Stated residential/current address only |
+| Address | JobStreet profile Location only (map-pin / home location). Never parse from resume. |
 | Email | Personal/primary email |
 | BPO experience | Contact centers / shared services / outsourcing; merge overlaps |
 | Non-BPO experience | Other employment; exclude unpaid internships/volunteer/education unless explicitly employment |
@@ -37,13 +37,17 @@ Do not automate JobStreet clicking or shortlist moves. Credentials are for autho
 
 Missing/unclear → literal `N/A`. Never invent data.
 
+## Address / Location (always)
+
+**Address always comes from the JobStreet profile Location** (map-pin / home location), whether or not a resume exists. Do not use resume address lines for the Sheets Address column. Blank profile Location → `N/A`.
+
 ## No-resume profile fallback
 
 When JobStreet has no downloadable resume, capture from the profile header only:
 
 - Full name above email → Last Name / First Name
 - Phone → Contact Number
-- Map-pin location → Address
+- Map-pin location → Address (same rule as above)
 - Email when visible
 
 Leave experience, education, and birthdate as `N/A` unless explicitly stated (never infer tenure from profile blurbs). Persist captures in `inbox/pending/profile-captures.ndjson`.

@@ -49,14 +49,15 @@ Use JOBSTREET_EMAIL + JOBSTREET_PASSWORD from secrets. Never bypass auth or plat
 1. Identify a new/accessible application (prefer non-shortlisted Inbox when visible).
 2. Open profile.
 3. Download resume first into olympuz-resume/inbox/pending/ when available (PDF/DOC/DOCX).
-4. Extract nine fields from the resume via automated parsing.
-5. Fallbacks from JobStreet profile header for missing Contact Number, Email, Address/location (name above email).
-6. If no resume: PROFILE-ONLY extraction from the profile; missing fields N/A; log method PROFILE-ONLY.
-7. Calculate BPO / non-BPO experience (no double-count overlaps; year-only dates → N/A; never invent dates).
-8. Validate nine fields present (N/A allowed).
-9. Append a NEW row to Google Sheets (no duplicate checks).
-10. Confirm Sheets success, then Shortlist in JobStreet if UI allows.
-11. Continue to next application in the SAME browser window.
+4. Extract nine fields via automated parsing (resume for most fields; Address always from profile — see §4).
+5. Fallbacks from JobStreet profile header for missing Contact Number and Email (name above email). Do NOT parse Address from the resume.
+6. Address / Location: ALWAYS take from the JobStreet profile Location (map-pin / home location). Never use resume address text when a profile Location exists; if profile Location is blank → N/A.
+7. If no resume: PROFILE-ONLY extraction from the profile; missing fields N/A; log method PROFILE-ONLY. Address still from profile Location only.
+8. Calculate BPO / non-BPO experience (no double-count overlaps; year-only dates → N/A; never invent dates).
+9. Validate nine fields present (N/A allowed).
+10. Append a NEW row to Google Sheets (no duplicate checks).
+11. Confirm Sheets success, then Shortlist in JobStreet if UI allows.
+12. Continue to next application in the SAME browser window.
 Process until accessible new applications for this run are done or time/CAPTCHA forces stop. Prefer finishing a clean batch over overlapping another schedule.
 
 ## 4. NINE FIELDS
@@ -65,7 +66,10 @@ Process until accessible new applications for this run are done or time/CAPTCHA 
 7 Summary Of None - BPO Experience (Months/Years)
 8 Highest Educational Attainment (completed only)
 9 Birthdate MM/DD/YYYY only if explicit; never from age
-Missing from resume+profile → N/A. Never fabricate.
+
+**Address (field 4):** Source = JobStreet profile **Location** only (more accurate than resume). Do not parse city/address lines from the resume for this column. Missing profile Location → N/A.
+
+Other fields: missing from resume+profile → N/A. Never fabricate.
 
 BPO includes contact centers, shared services, outsourcing, CSR/tech-support outsourcing, known BPO brands.
 Non-BPO = other employment; exclude unpaid internship/volunteer/education unless explicitly employment.
