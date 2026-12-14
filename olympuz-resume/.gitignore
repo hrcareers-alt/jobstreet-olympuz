@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.agent-serve/
+memory/
+inbox/pending/*
+!inbox/pending/.gitkeep
+inbox/processed/*
+!inbox/processed/.gitkeep
+inbox/failed/*
+!inbox/failed/.gitkeep
+outbox/*
+!outbox/.gitkeep
+.DS_Store
+*.log
